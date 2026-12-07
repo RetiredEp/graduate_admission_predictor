@@ -1,6 +1,6 @@
 # Graduate admission predictor
 
-A Flask app that turns seven applicant inputs into a regression score. The repository includes a training CSV, a Theil–Sen training script, fitted model and scaler artifacts, and a browser form. It is an educational demonstration. The percentage currently shown in the browser is unreliable because training and serving use different transformations.
+A Flask app that turns seven applicant inputs into a regression score. The repository includes a training CSV, a Theil–Sen training script, fitted model and scaler artifacts, and a browser form. It is an educational demonstration.
 
 ## Run the web app
 
@@ -21,4 +21,6 @@ The form posts to `/predict` with GRE, TOEFL, university rating (1–5), stateme
 
 [The training script](predict.py) reads `Admission_Predict_Ver1.1.csv`, drops the serial number, scales the inputs and fits a `TheilSenRegressor` on an 80/20 split. It reports mean absolute error and R² and saves `model.pkl` and `scaler.pkl`. To retrain, replace the machine-specific CSV path in `predict.py` with the local CSV path, then run `python predict.py`. This overwrites both fitted files.
 
-[The web handler](app.py) passes raw values to a model trained on standardized values and multiplies its output by 10. The CSV target is expressed as a fraction. To make the display meaningful, split the data before fitting the scaler, persist preprocessing and regression together in a scikit-learn pipeline, and convert the resulting fraction to a percentage with a factor of 100. Re-evaluate on held-out data before reporting accuracy or using the score to guide decisions.
+[The web handler](app.py) loads both fitted files, standardizes the form inputs with the saved scaler, and converts the predicted fraction to a percentage. `model.pkl` and `scaler.pkl` are a matched pair: retrain and deploy them together.
+
+The training script fits the scaler before splitting the data, so its reported metrics are slightly optimistic. A sounder approach is to split first and persist preprocessing and regression together in a scikit-learn pipeline. Re-evaluate on held-out data before reporting accuracy or using the score to guide decisions.

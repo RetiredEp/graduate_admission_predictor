@@ -19,15 +19,13 @@ Run from the repository root: `app.py` loads `model.pkl` via a relative path at 
 ## Architecture
 
 - `predict.py` (offline training): loads `Admission_Predict_Ver1.1.csv`, drops `Serial No.`, uses all remaining columns except the last as features and the last (`Chance of Admit`, a 0–1 fraction) as target. It fits `StandardScaler` on the **full** dataset before the 80/20 split (data leakage), trains, prints MAE/R², and pickles `model.pkl` and `scaler.pkl` separately.
-- `app.py` (serving): `/` renders `templates/index.html`; `/predict` (POST form) builds a feature array in the fixed order GRE, TOEFL, University Rating, SOP, LOR, CGPA, Research, calls `model.predict`, and renders `templates/results.html` with `prediction * 10`.
+- `app.py` (serving): loads both `model.pkl` and `scaler.pkl`. `/` renders `templates/index.html`; `/predict` (POST form) builds a one-row DataFrame in the fixed order GRE, TOEFL, University Rating, SOP, LOR, CGPA, Research, using `scaler.feature_names_in_` as column names (the scaler was fitted on a DataFrame), standardizes it with the scaler, calls `model.predict`, and renders `templates/results.html` with `prediction * 100` (the target is a 0–1 fraction).
 - Form field `name` attributes in `index.html` (`GRE`, `TOEFL`, `University Rating`, `SOP`, `LOR`, `CGPA`, `Research`) must match the keys `app.py` reads; feature order must match the CSV column order used in training.
+- `model.pkl` and `scaler.pkl` are a matched pair: retraining overwrites both, and they must be deployed together.
 
-## Known training/serving mismatch
+## Remaining modeling caveats
 
-The displayed percentage is currently wrong, as documented in the README:
-- `app.py` never loads `scaler.pkl`, so the model (trained on standardized inputs) receives raw values.
-- The output is multiplied by 10, but the target is a fraction, so a percentage needs ×100.
-
-The README's recommended fix: split before fitting the scaler, persist scaler + regressor together as a single scikit-learn `Pipeline`, load that in `app.py`, and scale by 100. If you retrain, keep the scikit-learn version consistent between training and serving since pickles are version-sensitive, and re-evaluate on held-out data.
+- `predict.py` fits the scaler before the train/test split, so its reported metrics are slightly optimistic. The README recommends splitting first and persisting scaler + regressor as one scikit-learn `Pipeline`.
+- The pickles were saved with scikit-learn 1.5.2 and `requirements.txt` is unpinned; newer versions load them with an `InconsistentVersionWarning`. Keep training and serving versions consistent if you retrain.
 
 Note: two CSV headers have trailing spaces (`LOR `, `Chance of Admit `), which matters if selecting columns by name.
