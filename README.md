@@ -11,7 +11,7 @@ python -m pip install -r requirements.txt
 python app.py
 ```
 
-Open `http://localhost:5000`. Set `PORT` to change the listener. Start from the root so joblib can find `model.pkl`. Load only trusted model files. The requirements do not pin scikit-learn, so model-loading compatibility depends on the version used to serialize the model.
+Open `http://localhost:5000`. Set `PORT` to change the listener. Start from the root so joblib can find `model.pkl`. Load only trusted model files. The requirements pin scikit-learn to 1.9.1, the version used to save the fitted files; keep the pin in step with the files if you retrain with another version.
 
 ## Inputs and result
 
@@ -19,7 +19,7 @@ The form posts to `/predict` with GRE, TOEFL, university rating (1–5), stateme
 
 ## Training and reproducibility
 
-[The training script](predict.py) reads `Admission_Predict_Ver1.1.csv`, drops the serial number, scales the inputs and fits a `TheilSenRegressor` on an 80/20 split. It reports mean absolute error and R² and saves `model.pkl` and `scaler.pkl`. To retrain, replace the machine-specific CSV path in `predict.py` with the local CSV path, then run `python predict.py`. This overwrites both fitted files.
+[The training script](predict.py) reads `Admission_Predict_Ver1.1.csv`, drops the serial number, scales the inputs and fits a `TheilSenRegressor` on an 80/20 split. It reports mean absolute error and R² and saves `model.pkl` and `scaler.pkl`. To retrain, run `python predict.py` from the repository root. This overwrites both fitted files.
 
 [The web handler](app.py) loads both fitted files, standardizes the form inputs with the saved scaler, and converts the predicted fraction to a percentage. `model.pkl` and `scaler.pkl` are a matched pair: retrain and deploy them together.
 

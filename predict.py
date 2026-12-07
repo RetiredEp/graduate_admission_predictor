@@ -10,7 +10,7 @@ import joblib
 
 
 # Load the dataset
-df = pd.read_csv(r"D:\Desktop\CAPSTONE\Graduate-Admission-Prediction-master\Graduate-Admission-Prediction-master\Admission_Predict_Ver1.1.csv")
+df = pd.read_csv("Admission_Predict_Ver1.1.csv")
 
 # Display dataset information
 print(df.info())

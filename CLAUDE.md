@@ -9,12 +9,12 @@ Educational Flask app that predicts graduate admission chance from seven applica
 ## Commands
 
 ```sh
-python -m pip install -r requirements.txt   # flask, pandas, scikit-learn (unpinned)
+python -m pip install -r requirements.txt   # flask, pandas, scikit-learn==1.9.1
 python app.py                               # serves on http://localhost:5000; set PORT to change
 python predict.py                           # retrain; overwrites model.pkl and scaler.pkl
 ```
 
-Run from the repository root: `app.py` loads `model.pkl` via a relative path at import time. `predict.py` reads the CSV from a hard-coded machine-specific Windows path (`D:\Desktop\CAPSTONE\...`); change it to `Admission_Predict_Ver1.1.csv` before retraining.
+Run both from the repository root: `app.py` loads the `.pkl` files and `predict.py` reads `Admission_Predict_Ver1.1.csv` via relative paths.
 
 ## Architecture
 
@@ -26,6 +26,6 @@ Run from the repository root: `app.py` loads `model.pkl` via a relative path at 
 ## Remaining modeling caveats
 
 - `predict.py` fits the scaler before the train/test split, so its reported metrics are slightly optimistic. The README recommends splitting first and persisting scaler + regressor as one scikit-learn `Pipeline`.
-- The pickles were saved with scikit-learn 1.5.2 and `requirements.txt` is unpinned; newer versions load them with an `InconsistentVersionWarning`. Keep training and serving versions consistent if you retrain.
+- The pickles were saved with scikit-learn 1.9.1, which `requirements.txt` pins. Pickles are version-sensitive: if you retrain with a different version, update the pin to match (otherwise loading raises `InconsistentVersionWarning`).
 
 Note: two CSV headers have trailing spaces (`LOR `, `Chance of Admit `), which matters if selecting columns by name.
